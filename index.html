@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>跨年火鍋作戰手冊</title>
-<meta name="claude:search" content="跨年夜在家煮火鍋的家樂福採買清單與注意事項小網站。可以調整人數和湯底，清單份量自動換算，照逛賣場順序排好，逐項勾選、複製成文字傳給朋友；另有下鍋順序和條列式的卡式爐、食安注意事項。紅色喜氣海報風格。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +101,7 @@ html{scroll-padding-top:80px}
 .bar{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--gold));transition:width .3s}
 .prog b{font-size:15px;white-space:nowrap}
+.sync,.imp,.imp.on{display:none!important}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--card);border:2px solid var(--line);white-space:nowrap}
 .sync i{width:10px;height:10px;border-radius:50%;background:#aaa;flex:none}
 .sync[data-s=live] i{background:#2e9d58}.sync[data-s=wait] i{background:var(--gold)}.sync[data-s=local] i,.sync[data-s=ro] i{background:var(--hot)}
@@ -171,10 +171,10 @@ html{scroll-padding-top:80px}
  <div class="copybox" id="copybox"><textarea id="copyta" aria-label="清單文字" readonly></textarea></div>
  <div class="pots" id="pots"></div>
  <div class="route" id="route" aria-label="逛賣場順序"></div>
- <div class="imp" id="imp"><span id="imptxt"></span><button class="btn o" id="impbtn">帶進共用清單</button></div>
+ <div class="imp" id="imp"><span id="imptxt"></span><button class="btn o" id="impbtn">帶進清單</button></div>
  <div class="cats" id="cats"></div>
  <form class="add" id="addf"><label for="addn">漏了什麼？</label><select id="addc" aria-label="放在哪一區"></select><input id="addn" placeholder="例如：魚板、白飯、啤酒" maxlength="60"><button class="btn">加進清單</button></form>
- <p class="sample">份量是一般食量的估算（每人肉片約 150 公克、海鮮約 120 公克），食量大就多算一人。藍框是冷藏、冷凍品，結帳前再拿。人數、湯底、勾選和自己加的品項會同步給每個打開這個網站的人，大家可以分頭買。</p>
+ <p class="sample">份量是一般食量的估算（每人肉片約 150 公克、海鮮約 120 公克），食量大就多算一人。藍框是冷藏、冷凍品，結帳前再拿。勾選和自己加的品項存在你自己的手機或電腦裡，每個人各自一份；想對帳就按「複製未買清單」貼到群組。</p>
 </section>
 
 <style>
@@ -300,11 +300,11 @@ const SAFE=[
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="hotpot2027";
-// 本機狀態（共用清單連不上時才用）；hide 永遠只屬於這台裝置
+// 本機狀態（清單連不上時才用）；hide 永遠只屬於這台裝置
 let local={n:6,soup:"yy",done:{},custom:[],hide:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)local=Object.assign(local,s)}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(local))}catch(e){}};
-// 共用狀態
+// 狀態
 let db=null,mode="wait",ro=false;
 let shared={n:6,soup:"yy",done:{},custom:[]},got={t:0,c:0,s:0};
 const st=()=>mode==="live"?shared:local;
@@ -349,16 +349,16 @@ function render(){
  $("toggle").textContent=local.hide?"顯示已買":"隱藏已買";
  $("addf").style.display=ro?"none":"";
  ["minus","plus","reset"].forEach(i=>$(i).disabled=ro);
- // 先前只存在這台的勾選，可以一鍵帶進共用清單
+ // 先前只存在這台的勾選，可以一鍵帶進清單
  const mine=Object.keys(local.done).filter(id=>!shared.done[id]).length+local.custom.filter(x=>!shared.custom.some(y=>y.id===x.id)).length;
  $("imp").classList.toggle("on",mode==="live"&&!ro&&mine>0);
- $("imptxt").textContent=`這台裝置之前有 ${mine} 項勾選或自訂品項，還沒進共用清單。`;
+ $("imptxt").textContent=`這台裝置之前有 ${mine} 項勾選或自訂品項，還沒進清單。`;
 }
 
 $("route").innerHTML=CATS.map(([,n,,cold],k)=>`<i class="${cold?"cold":""}"><b>${k+1}</b>${n}</i>`).join("<s></s>")+"<s></s><i>結帳回家</i>";
 $("addc").innerHTML=CATS.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
 
-// ---- 寫入：共用模式寫資料庫，否則寫本機 ----
+// ---- 寫入 ----
 function fail(e){
  const m=String(e&&(e.code||e.message)||e);
  if(/permission|not_granted|denied|forbidden|not_writer|unauth/i.test(m)){ro=true;setSync(mode,"");render()}
@@ -408,22 +408,8 @@ function text(){
  return out;
 }
 $("copy").onclick=async()=>{const t=text(),b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent="已複製，可以貼到 LINE";setTimeout(()=>b.textContent="複製未買清單",2200)}catch(e){$("copybox").style.display="block";$("copyta").value=t;$("copyta").select()}};
-addEventListener("claude:export",e=>{const S=st();e.detail.setRows("#cats",active().map(i=>{const q=qty(i);return{"分區":catName(i.c),"品項":i.n,"份量":q.v+" "+q.u,"備註":i.note||"","已買":S.done[i.id]?"是":"否"}}).concat(S.custom.map(x=>({"分區":catName(x.c),"品項":x.n,"份量":"","備註":"自訂","已買":S.done[x.id]?"是":"否"}))))});
 
-// ---- 連上共用清單 ----
-setSync("wait","連線中…");
-const timer=setTimeout(()=>{if(mode==="wait")setSync("local","沒連上，先存在這台裝置")},10000);
-function goLive(){if(got.t&&got.c&&got.s&&mode!=="live"){clearTimeout(timer);setSync("live","已同步");render()}}
-const dataOf=d=>{try{return d.data()||{}}catch(e){return{}}};
-const cleanStr=(v,max)=>String(v==null?"":v).slice(0,max);
-(async()=>{
- try{db=await window.claude?.use?.("db")}catch(e){db=null}
- if(!db){clearTimeout(timer);setSync("local","沒連上，先存在這台裝置");render();return}
- const onErr=e=>{clearTimeout(timer);const m=String(e&&(e.code||e.message)||e);if(/permission|denied|not_granted/i.test(m)){setSync("local","沒有權限讀共用清單，先存在這台")}else setSync("local","沒連上，先存在這台裝置");render()};
- db.collection("ticks").onSnapshot(q=>{const d={};q.docs.forEach(x=>{const v=dataOf(x);const id=cleanStr(v.id||x.id,80);if(id&&v.done)d[id]=true});shared.done=d;if(!q.metadata||!q.metadata.fromCache)got.t=1;goLive();if(mode==="live")render()},onErr);
- db.collection("custom").onSnapshot(q=>{shared.custom=q.docs.map(x=>{const v=dataOf(x);return{id:cleanStr(v.id||x.id,80),c:cleanStr(v.c,10),n:cleanStr(v.n,60)}}).filter(x=>x.id&&x.n);if(!q.metadata||!q.metadata.fromCache)got.c=1;goLive();if(mode==="live")render()},onErr);
- db.doc("settings/main").onSnapshot(s=>{if(s.exists){const v=dataOf(s);const n=+v.n;if(n>=2&&n<=20)shared.n=Math.round(n);if(SOUPS[v.soup])shared.soup=v.soup}else if(!got.s){shared.n=local.n;shared.soup=local.soup}if(!s.metadata||!s.metadata.fromCache)got.s=1;goLive();if(mode==="live")render()},onErr);
-})();
+mode="local";
 
 $("steps").innerHTML=STEPS.map(([w,l,t,s])=>`<div class="sr"><div class="lab">${l}</div><div class="fill" style="width:${w}%">${t}<small>${s}</small></div></div>`).join("");
 const ul=l=>`<ul class="b">${l.map(i=>`<li>${i}</li>`).join("")}</ul>`;
