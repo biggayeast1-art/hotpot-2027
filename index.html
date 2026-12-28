@@ -25,7 +25,7 @@ html{scroll-padding-top:80px}
 <style>
 .hero{background:var(--red);color:#fff8ef;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;padding-top:26px;padding-bottom:20px}
-.hero h1{font-size:clamp(40px,6.5vw,62px);margin:6px 0 14px}
+.hero h1{font-size:clamp(40px,6.5vw,62px);margin:6px 0 14px;text-wrap:balance}
 .hero p{max-width:30em;margin:0 0 18px;color:#ffe3d6;font-size:17px}
 .tag{display:inline-block;background:var(--gold);color:#5a0a10;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
 .cd{display:flex;gap:10px;flex-wrap:wrap}
@@ -49,7 +49,7 @@ html{scroll-padding-top:80px}
   <div>
    <span class="tag">12/31 當天採買</span>
    <h1>跨年火鍋作戰手冊</h1>
-   <p>跨年當天到家樂福一次買齊。設定人數和湯底，照清單由上往下逛，拿一樣勾一樣。</p>
+   <p>跨年當天到萬家福（原家樂福）一次買齊。設定人數和湯底，照清單由上往下逛，拿一樣勾一樣。</p>
    <div class="cd" id="cd" aria-live="polite"></div>
    <nav class="nav"><a href="#list">採買清單</a><a href="#order">下鍋順序</a><a href="#safe">注意事項</a></nav>
   </div>
@@ -129,6 +129,12 @@ html{scroll-padding-top:80px}
 .route i{font-style:normal;white-space:nowrap;padding:6px 12px;border:2px solid var(--line);border-radius:99px;background:var(--card)}
 .route i.cold{border-color:#7fb3e6;color:light-dark(#1f5d99,#9cc8f2)}
 .route s{flex:none;width:16px;height:2px;background:var(--line);text-decoration:none}
+.route i{flex:none}
+@media(max-width:600px){.route{flex-wrap:wrap;gap:6px}.route s{display:none}}
+.it .b{display:block;clear:both;font-size:13px;color:var(--ink);opacity:.8;margin-top:2px}
+.it .b::before{content:"推薦 ";color:var(--qty);font-weight:700}
+.it.done .b{display:none}
+.pots span{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .cats{columns:3 320px;column-gap:20px}
 .cat{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 10px;margin:0 0 20px;display:inline-block;width:100%}
 .cat.cold{border-top:5px solid #7fb3e6}
@@ -161,7 +167,7 @@ html{scroll-padding-top:80px}
 </style>
 <section class="list wrap" id="list">
  <div class="lhead">
-  <div><h2>家樂福採買清單</h2><p>照「常溫先拿、冷的最後拿」排好。</p></div>
+  <div><h2>萬家福採買清單</h2><p>照「常溫先拿、冷的最後拿」排好。</p></div>
   <div class="tools">
    <button class="btn" id="copy">複製未買清單</button>
    <button class="btn o" id="toggle" aria-pressed="false">隱藏已買</button>
@@ -218,7 +224,7 @@ footer b{font-family:Huninn,sans-serif;font-weight:400;color:var(--gold);font-si
  <div class="urgent" id="urgent"></div>
  <div class="sl" id="sl"></div>
 </section>
-<footer><b>新年快樂</b>出門前記得到家樂福 App 或官網確認 12/31 的營業時間。</footer>
+<footer><b>新年快樂</b>出門前記得到萬家福 App 或官網確認 12/31 的營業時間。</footer>
 
 <script>
 {
@@ -236,48 +242,48 @@ const CATS=[
  ["meat","生鮮肉品","肉品冷藏櫃",1]
 ];
 const ITEMS=[
- {id:"pork",c:"meat",n:"豬梅花火鍋肉片",p:80,u:"公克",s:50},
- {id:"beef",c:"meat",n:"牛五花／雪花火鍋肉片",p:70,u:"公克",s:50},
- {id:"shrimp",c:"sea",n:"白蝦",p:4,u:"隻",s:1},
- {id:"clam",c:"sea",n:"蛤蜊",p:60,u:"公克",s:50,note:"回家先泡鹽水吐沙 2 小時以上"},
- {id:"fish",c:"sea",n:"鯛魚片",p:50,u:"公克",s:50},
- {id:"cabbage",c:"veg",n:"高麗菜",p:1/6,u:"顆",s:.5},
- {id:"napa",c:"veg",n:"大白菜",p:1/8,u:"顆",s:.5,soup:["kb","yy"]},
- {id:"tongho",c:"veg",n:"茼蒿",p:1/4,u:"把",s:1},
- {id:"enoki",c:"veg",n:"金針菇",p:1/3,u:"包",s:1},
- {id:"shimeji",c:"veg",n:"鴻喜菇",p:1/4,u:"包",s:1},
- {id:"corn",c:"veg",n:"玉米",p:1/3,u:"根",s:1},
- {id:"radish",c:"veg",n:"白蘿蔔",p:1/6,u:"條",s:.5,note:"熬湯底用，湯會變甜"},
- {id:"tomato",c:"veg",n:"牛番茄",p:1/3,u:"顆",s:1,soup:["kb","yy"]},
- {id:"taro",c:"veg",n:"芋頭",p:1/8,u:"顆",s:.5},
- {id:"aromatic",c:"veg",n:"青蔥、蒜頭、辣椒、香菜",f:1,u:"組",note:"調沾醬用，各買一小份"},
- {id:"tofu",c:"tofu",n:"板豆腐",p:1/4,u:"盒",s:1},
- {id:"frozentofu",c:"tofu",n:"凍豆腐",p:1/4,u:"包",s:1},
+ {id:"pork",c:"meat",n:"豬梅花火鍋肉片",p:80,u:"公克",s:50,pp:.52,b:"美淇台灣豬梅花火鍋片 500g 約 $260"},
+ {id:"beef",c:"meat",n:"牛五花／雪花火鍋肉片",p:70,u:"公克",s:50,pp:.57,b:"美國牛五花火鍋片 1kg 約 $560–580"},
+ {id:"shrimp",c:"sea",n:"白蝦",p:4,u:"隻",s:1,pp:5,b:"冷凍白蝦 250g（約 20–25 尾）約 $109"},
+ {id:"clam",c:"sea",n:"蛤蜊",p:60,u:"公克",s:50,note:"生鮮區秤重，價格看現場；回家先泡鹽水吐沙 2 小時以上"},
+ {id:"fish",c:"sea",n:"鯛魚片",p:50,u:"公克",s:50,pp:.48,b:"鯛魚片 500g 約 $239"},
+ {id:"cabbage",c:"veg",n:"高麗菜",p:1/6,u:"顆",s:.5,pp:59,b:"每顆約 1kg，約 $59"},
+ {id:"napa",c:"veg",n:"大白菜",p:1/8,u:"顆",s:.5,soup:["kb","yy"],pp:59,b:"每顆約 600g，約 $59"},
+ {id:"tongho",c:"veg",n:"茼蒿",p:1/4,u:"把",s:1,pp:65,b:"履歷茼蒿 250g 約 $65"},
+ {id:"enoki",c:"veg",n:"金針菇",p:1/3,u:"包",s:1,pp:25,b:"一包約 $18–36"},
+ {id:"shimeji",c:"veg",n:"鴻喜菇",p:1/4,u:"包",s:1,pp:33,b:"一包約 $33"},
+ {id:"corn",c:"veg",n:"玉米",p:1/3,u:"根",s:1,pp:55,b:"甜玉米棒一支約 $55"},
+ {id:"radish",c:"veg",n:"白蘿蔔",p:1/6,u:"條",s:.5,pp:45,note:"熬湯底用，湯會變甜",b:"履歷白蘿蔔 600g 約 $39–49"},
+ {id:"tomato",c:"veg",n:"牛番茄",p:1/3,u:"顆",s:1,soup:["kb","yy"],pp:18,b:"履歷牛番茄 500g 一盒約 $55"},
+ {id:"taro",c:"veg",n:"芋頭",p:1/8,u:"盒",s:1,pp:95,b:"鮮切芋頭 300g 約 $95，懶得煮可買義美炸芋頭約 $64"},
+ {id:"aromatic",c:"veg",n:"青蔥、蒜頭、辣椒、香菜",f:1,u:"組",pp:120,note:"調沾醬用，各買一小份",b:"青蔥一袋約 $49，四樣加起來約 $100–150"},
+ {id:"tofu",c:"tofu",n:"板豆腐",p:1/4,u:"盒",s:1,pp:28,b:"中華或大漢板豆腐，約 $28–33"},
+ {id:"frozentofu",c:"tofu",n:"凍豆腐",p:1/4,u:"包",s:1,pp:40,b:"義美凍豆腐 260g 約 $40"},
  {id:"skin",c:"tofu",n:"炸豆皮",p:1/4,u:"包",s:1,soup:["ml","yy"]},
- {id:"blood",c:"tofu",n:"鴨血",p:1/4,u:"盒",s:1,soup:["ml","yy"]},
- {id:"egg",c:"tofu",n:"洗選雞蛋",p:1,u:"顆",s:1,note:"打沙茶蛋汁沾肉用"},
- {id:"mix",c:"frz",n:"綜合火鍋料",p:1/3,u:"包",s:1},
- {id:"dumpling",c:"frz",n:"蛋餃",p:1/4,u:"包",s:1},
- {id:"ball",c:"frz",n:"貢丸／魚丸",p:1/4,u:"包",s:1},
- {id:"cheese",c:"frz",n:"起司丸或燕餃",p:1/5,u:"包",s:1},
- {id:"glass",c:"carb",n:"冬粉",p:1/2,u:"把",s:1},
- {id:"udon",c:"carb",n:"烏龍麵",p:1/2,u:"包",s:1},
- {id:"rice",c:"carb",n:"白飯（收尾煮粥）",p:1/2,u:"碗",s:1},
- {id:"base_ml",c:"soup",n:"麻辣鍋湯底",p:1/5,u:"包",s:1,soup:["ml","yy"]},
- {id:"base_kb",c:"soup",n:"昆布＋柴魚片（或昆布高湯包）",p:1/5,u:"份",s:1,soup:["kb","yy"]},
- {id:"base_sb",c:"soup",n:"酸白菜",p:1/5,u:"包",s:1,soup:["sb"]},
- {id:"pork_bone",c:"soup",n:"豬大骨或排骨（熬湯）",p:1/6,u:"盒",s:1,soup:["sb"],note:"冷藏品，跟肉一起最後拿"},
- {id:"shacha",c:"soup",n:"沙茶醬",f:1,u:"罐"},
- {id:"soy",c:"soup",n:"醬油膏、烏醋",f:1,u:"組",note:"家裡有就跳過"},
- {id:"soda",c:"drink",n:"汽水／無糖茶（2L）",p:1/3,u:"瓶",s:1},
+ {id:"blood",c:"tofu",n:"鴨血",p:1/4,u:"盒",s:1,soup:["ml","yy"],note:"麻辣鴨血湯底包通常已經附鴨血，買那種就可以跳過"},
+ {id:"egg",c:"tofu",n:"洗選雞蛋",p:1,u:"顆",s:1,pp:12,note:"打沙茶蛋汁沾肉用",b:"10 入一盒約 $119–135"},
+ {id:"mix",c:"frz",n:"綜合火鍋料",p:1/3,u:"包",s:1,pp:125,b:"義美綜合火鍋料約 $125、桂冠火鍋 Party 約 $165–182"},
+ {id:"dumpling",c:"frz",n:"蛋餃",p:1/4,u:"包",s:1,pp:50,b:"桂冠蛋餃約 $59、義美蛋餃約 $35–40"},
+ {id:"ball",c:"frz",n:"貢丸／魚丸",p:1/4,u:"包",s:1,pp:100,b:"桂冠貢丸約 $114–125、福茂貢丸約 $75–95"},
+ {id:"cheese",c:"frz",n:"起司丸或燕餃",p:1/5,u:"包",s:1,pp:55,b:"桂冠黃金起司球約 $53–70、桂冠燕餃約 $46–52"},
+ {id:"glass",c:"carb",n:"冬粉",f:1,u:"包",pp:88,b:"中農網裝冬粉 380g 約 $88，一包有很多小把"},
+ {id:"udon",c:"carb",n:"烏龍麵",p:1/6,u:"包",s:1,pp:110,b:"讚岐冷凍烏龍麵 600g 約 $99–125，一包約 3 人份"},
+ {id:"rice",c:"carb",n:"白飯（收尾煮粥）",p:1/2,u:"碗",s:1,note:"家裡煮就好"},
+ {id:"base_ml",c:"soup",n:"麻辣鍋湯底",p:1/5,u:"包",s:1,soup:["ml","yy"],pp:199,b:"青花驕川味麻辣鴨血鍋 750g 約 $179–249、牛頭牌麻辣鴨血鍋 960g 約 $199–244；只要湯底可買海底撈麻辣清油鍋底約 $96–128"},
+ {id:"base_kb",c:"soup",n:"昆布柴魚高湯",p:1/5,u:"份",s:1,soup:["kb","yy"],pp:99,b:"登豐柴魚片 45g 約 $99；想省事買牛頭牌昆布海鮮高湯 411ml 約 $32"},
+ {id:"base_sb",c:"soup",n:"酸白菜湯底",p:1/5,u:"包",s:1,soup:["sb"],pp:150,b:"義美酸白菜鍋底約 $139–156、康寶酸白菜火鍋湯底約 $150、牛頭牌酸白菜鍋 960g 約 $199–244"},
+ {id:"pork_bone",c:"soup",n:"豬大骨或排骨（熬湯）",p:1/6,u:"盒",s:1,soup:["sb"],pp:140,note:"冷藏品，跟肉一起最後拿",b:"冷凍豬小排切塊 250g 約 $140"},
+ {id:"shacha",c:"soup",n:"沙茶醬",f:1,u:"罐",pp:55,b:"牛頭牌沙茶醬 127g 約 $53–59"},
+ {id:"soy",c:"soup",n:"醬油膏、烏醋",f:1,u:"組",note:"家裡有就跳過",b:"金蘭醬油膏 590ml 約 $63、龜甲萬醬油膏約 $59"},
+ {id:"soda",c:"drink",n:"汽水／無糖茶（2L）",p:1/3,u:"瓶",s:1,pp:47,b:"可口可樂 2L 約 $45–50"},
  {id:"fruit",c:"drink",n:"飯後水果",p:1/4,u:"盒",s:1},
- {id:"ice",c:"drink",n:"冰淇淋（倒數後吃）",p:1/6,u:"盒",s:1,note:"冷凍品，結帳前再拿"},
- {id:"gas",c:"gear",n:"卡式爐瓦斯罐",p:0,u:"罐",note:"一罐開大火大約撐 1 小時多，跨年會吃很久"},
- {id:"bowl",c:"gear",n:"免洗碗筷",p:1,u:"套",s:1,note:"自家碗夠就免"},
- {id:"chop",c:"gear",n:"公筷、公湯匙、漏勺",p:0,u:"組"},
+ {id:"ice",c:"drink",n:"冰淇淋（倒數後吃）",p:1/6,u:"盒",s:1,note:"冷凍品，結帳前再拿；價差很大，約 $105–275"},
+ {id:"gas",c:"gear",n:"卡式爐瓦斯罐",p:0,u:"罐",pp:45,note:"一罐開大火大約撐 1 小時多，跨年會吃很久",b:"雙虎 3 入約 $119–149、岩谷 Iwatani 3 入約 $199–250"},
+ {id:"bowl",c:"gear",n:"免洗碗筷",p:1,u:"套",s:1,pp:4,note:"自家碗夠就免",b:"植纖飯碗 20 入約 $46"},
+ {id:"chop",c:"gear",n:"公筷、公湯匙、漏勺",p:0,u:"組",note:"用家裡的"},
  {id:"box",c:"gear",n:"保鮮盒、夾鏈袋",f:1,u:"組",note:"收剩料"},
  {id:"misc",c:"gear",n:"垃圾袋、廚房紙巾、濕紙巾",f:1,u:"組"},
- {id:"bag",c:"gear",n:"保冷袋",f:1,u:"個",note:"裝生鮮回家用"}
+ {id:"bag",c:"gear",n:"保冷袋",f:1,u:"個",note:"裝生鮮回家用，家裡有就免",b:"輕便保冷袋約 $110"}
 ];
 const STEPS=[
  [100,"開火時","湯底、白蘿蔔、玉米、芋頭","先熬 15–20 分鐘讓湯出味"],
@@ -314,30 +320,35 @@ function setSync(m,txt){mode=m;$("sync").dataset.s=ro?"ro":m;$("synctxt").textCo
 const potsOf=n=>Math.ceil(n/6);
 function qty(it){
  const n=st().n,P=potsOf(n);
- if(it.id==="gas")return{v:P*3,u:"罐"};
- if(it.id==="chop")return{v:P,u:"組"};
- if(it.f)return{v:it.f,u:it.u};
- const v=Math.max(it.s,Math.ceil(it.p*n/it.s-1e-9)*it.s);
- if(it.u==="公克"&&v>=1000)return{v:(v/1000).toFixed(v%1000?1:0),u:"公斤"};
- return{v:+v.toFixed(1),u:it.u};
+ if(it.id==="gas")return{v:P*3,u:"罐",r:P*3};
+ if(it.id==="chop")return{v:P,u:"組",r:P};
+ if(it.f)return{v:it.f,u:it.u,r:it.f};
+ // 鴛鴦鍋一鍋只裝半邊麻辣、半邊昆布，兩種湯底各買一半
+ const half=st().soup==="yy"&&/^base_(ml|kb)$/.test(it.id)?.5:1;
+ const v=Math.max(it.s,Math.ceil(it.p*half*n/it.s-1e-9)*it.s);
+ if(it.u==="公克"&&v>=1000)return{v:(v/1000).toFixed(v%1000?1:0),u:"公斤",r:v};
+ return{v:+v.toFixed(1),u:it.u,r:v};
 }
+// 預估花費：數量 × 參考單價（只算有參考價的品項；蝦、瓦斯罐這類整包賣的照比例算）
+const cost=it=>it.pp?qty(it).r*it.pp:0;
 const active=()=>ITEMS.filter(it=>!it.soup||it.soup.includes(st().soup));
 const catName=c=>(CATS.find(x=>x[0]===c)||[,"其他"])[1];
 
-function row(id,n,q,note,custom){
+function row(id,n,q,note,custom,b){
  const d=!!st().done[id];
- return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
+ return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${b?`<span class="b">${esc(b)}</span>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
 }
 function render(){
  const S=st();
  $("ppl").textContent=S.n+" 人";
  $("soups").innerHTML=Object.entries(SOUPS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${S.soup===k}"${ro?" disabled":""}>${v}</button>`).join("");
  const P=potsOf(S.n);
- $("pots").innerHTML=`${S.n} 人準備 ${P} 鍋・${SOUPS[S.soup]}湯底`;
+ const tot=active().reduce((a,it)=>a+cost(it),0),r=x=>Math.round(x/10)*10;
+ $("pots").innerHTML=`${S.n} 人準備 ${P} 鍋・${SOUPS[S.soup]}湯底・預估約 $${r(tot).toLocaleString()}（每人約 $${r(tot/S.n).toLocaleString()}）<span>參考價是 12/29 萬家福線上購物的售價，實體店和特價會不一樣；不含蛤蜊（秤重）和沒標價的品項，也沒算整包買多出來的部分。</span>`;
  const list=active();
  $("cats").innerHTML=CATS.map(([c,name,area,cold],k)=>{
   const its=list.filter(i=>i.c===c),cu=S.custom.filter(x=>x.c===c);
-  const rows=its.map(it=>{const q=qty(it);return row(it.id,it.n,`${q.v} ${q.u}`,it.note)}).join("")+cu.map(x=>row(x.id,x.n,"",null,true)).join("");
+  const rows=its.map(it=>{const q=qty(it);return row(it.id,it.n,`${q.v} ${q.u}`,it.note,false,it.b)}).join("")+cu.map(x=>row(x.id,x.n,"",null,true)).join("");
   const tot=its.length+cu.length,d=its.filter(i=>S.done[i.id]).length+cu.filter(x=>S.done[x.id]).length;
   return `<div class="cat${cold?" cold":""}"><h3><span><em>${k+1}</em>${name}</span><small>${d}/${tot}</small></h3><div class="area">${area}</div>${rows}</div>`;
  }).join("");
