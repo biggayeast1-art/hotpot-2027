@@ -131,8 +131,9 @@ html{scroll-padding-top:80px}
 .route s{flex:none;width:16px;height:2px;background:var(--line);text-decoration:none}
 .route i{flex:none}
 @media(max-width:600px){.route{flex-wrap:wrap;gap:6px}.route s{display:none}}
-.it .b{display:block;clear:both;font-size:13px;color:var(--ink);opacity:.8;margin-top:2px}
-.it .b::before{content:"推薦 ";color:var(--qty);font-weight:700}
+.it .b{clear:both;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin-top:6px;padding:7px 10px;background:var(--soft);border-radius:8px;font-size:13px;line-height:1.4}
+.it .b span:nth-child(odd){color:var(--ink)}
+.it .b span:nth-child(even){color:var(--qty);font-weight:700;white-space:nowrap;text-align:right}
 .it.done .b{display:none}
 .pots span{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .cats{columns:3 320px;column-gap:20px}
@@ -242,48 +243,48 @@ const CATS=[
  ["meat","生鮮肉品","肉品冷藏櫃",1]
 ];
 const ITEMS=[
- {id:"pork",c:"meat",n:"豬梅花火鍋肉片",p:80,u:"公克",s:50,pp:.52,b:"美淇台灣豬梅花火鍋片 500g 約 $260"},
- {id:"beef",c:"meat",n:"牛五花／雪花火鍋肉片",p:70,u:"公克",s:50,pp:.57,b:"美國牛五花火鍋片 1kg 約 $560–580"},
- {id:"shrimp",c:"sea",n:"白蝦",p:4,u:"隻",s:1,pp:5,b:"冷凍白蝦 250g（約 20–25 尾）約 $109"},
+ {id:"pork",c:"meat",n:"豬梅花火鍋肉片",p:80,u:"公克",s:50,pp:.52,b:[["美淇台灣豬梅花火鍋片 500g", "$260"]]},
+ {id:"beef",c:"meat",n:"牛五花／雪花火鍋肉片",p:70,u:"公克",s:50,pp:.57,b:[["美國牛五花火鍋片 1kg", "$560–580"]]},
+ {id:"shrimp",c:"sea",n:"白蝦",p:4,u:"隻",s:1,pp:5,b:[["冷凍白蝦 250g（20–25 尾）", "$109"]]},
  {id:"clam",c:"sea",n:"蛤蜊",p:60,u:"公克",s:50,note:"生鮮區秤重，價格看現場；回家先泡鹽水吐沙 2 小時以上"},
- {id:"fish",c:"sea",n:"鯛魚片",p:50,u:"公克",s:50,pp:.48,b:"鯛魚片 500g 約 $239"},
- {id:"cabbage",c:"veg",n:"高麗菜",p:1/6,u:"顆",s:.5,pp:59,b:"每顆約 1kg，約 $59"},
- {id:"napa",c:"veg",n:"大白菜",p:1/8,u:"顆",s:.5,soup:["kb","yy"],pp:59,b:"每顆約 600g，約 $59"},
- {id:"tongho",c:"veg",n:"茼蒿",p:1/4,u:"把",s:1,pp:65,b:"履歷茼蒿 250g 約 $65"},
- {id:"enoki",c:"veg",n:"金針菇",p:1/3,u:"包",s:1,pp:25,b:"一包約 $18–36"},
- {id:"shimeji",c:"veg",n:"鴻喜菇",p:1/4,u:"包",s:1,pp:33,b:"一包約 $33"},
- {id:"corn",c:"veg",n:"玉米",p:1/3,u:"根",s:1,pp:55,b:"甜玉米棒一支約 $55"},
- {id:"radish",c:"veg",n:"白蘿蔔",p:1/6,u:"條",s:.5,pp:45,note:"熬湯底用，湯會變甜",b:"履歷白蘿蔔 600g 約 $39–49"},
- {id:"tomato",c:"veg",n:"牛番茄",p:1/3,u:"顆",s:1,soup:["kb","yy"],pp:18,b:"履歷牛番茄 500g 一盒約 $55"},
- {id:"taro",c:"veg",n:"芋頭",p:1/8,u:"盒",s:1,pp:95,b:"鮮切芋頭 300g 約 $95，懶得煮可買義美炸芋頭約 $64"},
- {id:"aromatic",c:"veg",n:"青蔥、蒜頭、辣椒、香菜",f:1,u:"組",pp:120,note:"調沾醬用，各買一小份",b:"青蔥一袋約 $49，四樣加起來約 $100–150"},
- {id:"tofu",c:"tofu",n:"板豆腐",p:1/4,u:"盒",s:1,pp:28,b:"中華或大漢板豆腐，約 $28–33"},
- {id:"frozentofu",c:"tofu",n:"凍豆腐",p:1/4,u:"包",s:1,pp:40,b:"義美凍豆腐 260g 約 $40"},
+ {id:"fish",c:"sea",n:"鯛魚片",p:50,u:"公克",s:50,pp:.48,b:[["鯛魚片 500g", "$239"]]},
+ {id:"cabbage",c:"veg",n:"高麗菜",p:1/6,u:"顆",s:.5,pp:59,b:[["一顆約 1kg", "$59"]]},
+ {id:"napa",c:"veg",n:"大白菜",p:1/8,u:"顆",s:.5,soup:["kb","yy"],pp:59,b:[["一顆約 600g", "$59"]]},
+ {id:"tongho",c:"veg",n:"茼蒿",p:1/4,u:"把",s:1,pp:65,b:[["履歷茼蒿 250g", "$65"]]},
+ {id:"enoki",c:"veg",n:"金針菇",p:1/3,u:"包",s:1,pp:25,b:[["一包", "$18–36"]]},
+ {id:"shimeji",c:"veg",n:"鴻喜菇",p:1/4,u:"包",s:1,pp:33,b:[["一包", "$33"]]},
+ {id:"corn",c:"veg",n:"玉米",p:1/3,u:"根",s:1,pp:55,b:[["甜玉米棒一支", "$55"]]},
+ {id:"radish",c:"veg",n:"白蘿蔔",p:1/6,u:"條",s:.5,pp:45,note:"熬湯底用，湯會變甜",b:[["履歷白蘿蔔 600g", "$39–49"]]},
+ {id:"tomato",c:"veg",n:"牛番茄",p:1/3,u:"顆",s:1,soup:["kb","yy"],pp:18,b:[["履歷牛番茄 500g 一盒", "$55"]]},
+ {id:"taro",c:"veg",n:"芋頭",p:1/8,u:"盒",s:1,pp:95,b:[["鮮切芋頭 300g", "$95"], ["懶得切：義美炸芋頭", "$64"]]},
+ {id:"aromatic",c:"veg",n:"青蔥、蒜頭、辣椒、香菜",f:1,u:"組",pp:120,note:"調沾醬用，各買一小份",b:[["青蔥一袋", "$49"], ["四樣加起來", "$100–150"]]},
+ {id:"tofu",c:"tofu",n:"板豆腐",p:1/4,u:"盒",s:1,pp:28,b:[["中華或大漢板豆腐", "$28–33"]]},
+ {id:"frozentofu",c:"tofu",n:"凍豆腐",p:1/4,u:"包",s:1,pp:40,b:[["義美凍豆腐 260g", "$40"]]},
  {id:"skin",c:"tofu",n:"炸豆皮",p:1/4,u:"包",s:1,soup:["ml","yy"]},
  {id:"blood",c:"tofu",n:"鴨血",p:1/4,u:"盒",s:1,soup:["ml","yy"],note:"麻辣鴨血湯底包通常已經附鴨血，買那種就可以跳過"},
- {id:"egg",c:"tofu",n:"洗選雞蛋",p:1,u:"顆",s:1,pp:12,note:"打沙茶蛋汁沾肉用",b:"10 入一盒約 $119–135"},
- {id:"mix",c:"frz",n:"綜合火鍋料",p:1/3,u:"包",s:1,pp:125,b:"義美綜合火鍋料約 $125、桂冠火鍋 Party 約 $165–182"},
- {id:"dumpling",c:"frz",n:"蛋餃",p:1/4,u:"包",s:1,pp:50,b:"桂冠蛋餃約 $59、義美蛋餃約 $35–40"},
- {id:"ball",c:"frz",n:"貢丸／魚丸",p:1/4,u:"包",s:1,pp:100,b:"桂冠貢丸約 $114–125、福茂貢丸約 $75–95"},
- {id:"cheese",c:"frz",n:"起司丸或燕餃",p:1/5,u:"包",s:1,pp:55,b:"桂冠黃金起司球約 $53–70、桂冠燕餃約 $46–52"},
- {id:"glass",c:"carb",n:"冬粉",f:1,u:"包",pp:88,b:"中農網裝冬粉 380g 約 $88，一包有很多小把"},
- {id:"udon",c:"carb",n:"烏龍麵",p:1/6,u:"包",s:1,pp:110,b:"讚岐冷凍烏龍麵 600g 約 $99–125，一包約 3 人份"},
+ {id:"egg",c:"tofu",n:"洗選雞蛋",p:1,u:"顆",s:1,pp:12,note:"打沙茶蛋汁沾肉用",b:[["雞蛋 10 入一盒", "$119–135"]]},
+ {id:"mix",c:"frz",n:"綜合火鍋料",p:1/3,u:"包",s:1,pp:125,b:[["義美綜合火鍋料", "$125"], ["桂冠火鍋 Party", "$165–182"]]},
+ {id:"dumpling",c:"frz",n:"蛋餃",p:1/4,u:"包",s:1,pp:50,b:[["桂冠蛋餃", "$59"], ["義美蛋餃", "$35–40"]]},
+ {id:"ball",c:"frz",n:"貢丸／魚丸",p:1/4,u:"包",s:1,pp:100,b:[["桂冠貢丸", "$114–125"], ["福茂貢丸", "$75–95"]]},
+ {id:"cheese",c:"frz",n:"起司丸或燕餃",p:1/5,u:"包",s:1,pp:55,b:[["桂冠黃金起司球", "$53–70"], ["桂冠燕餃", "$46–52"]]},
+ {id:"glass",c:"carb",n:"冬粉",f:1,u:"包",pp:88,b:[["中農網裝冬粉 380g（很多小把）", "$88"]]},
+ {id:"udon",c:"carb",n:"烏龍麵",p:1/6,u:"包",s:1,pp:110,b:[["讚岐冷凍烏龍麵 600g（約 3 人份）", "$99–125"]]},
  {id:"rice",c:"carb",n:"白飯（收尾煮粥）",p:1/2,u:"碗",s:1,note:"家裡煮就好"},
- {id:"base_ml",c:"soup",n:"麻辣鍋湯底",p:1/5,u:"包",s:1,soup:["ml","yy"],pp:199,b:"青花驕川味麻辣鴨血鍋 750g 約 $179–249、牛頭牌麻辣鴨血鍋 960g 約 $199–244；只要湯底可買海底撈麻辣清油鍋底約 $96–128"},
- {id:"base_kb",c:"soup",n:"昆布柴魚高湯",p:1/5,u:"份",s:1,soup:["kb","yy"],pp:99,b:"登豐柴魚片 45g 約 $99；想省事買牛頭牌昆布海鮮高湯 411ml 約 $32"},
- {id:"base_sb",c:"soup",n:"酸白菜湯底",p:1/5,u:"包",s:1,soup:["sb"],pp:150,b:"義美酸白菜鍋底約 $139–156、康寶酸白菜火鍋湯底約 $150、牛頭牌酸白菜鍋 960g 約 $199–244"},
- {id:"pork_bone",c:"soup",n:"豬大骨或排骨（熬湯）",p:1/6,u:"盒",s:1,soup:["sb"],pp:140,note:"冷藏品，跟肉一起最後拿",b:"冷凍豬小排切塊 250g 約 $140"},
- {id:"shacha",c:"soup",n:"沙茶醬",f:1,u:"罐",pp:55,b:"牛頭牌沙茶醬 127g 約 $53–59"},
- {id:"soy",c:"soup",n:"醬油膏、烏醋",f:1,u:"組",note:"家裡有就跳過",b:"金蘭醬油膏 590ml 約 $63、龜甲萬醬油膏約 $59"},
- {id:"soda",c:"drink",n:"汽水／無糖茶（2L）",p:1/3,u:"瓶",s:1,pp:47,b:"可口可樂 2L 約 $45–50"},
+ {id:"base_ml",c:"soup",n:"麻辣鍋湯底",p:1/5,u:"包",s:1,soup:["ml","yy"],pp:199,b:[["青花驕川味麻辣鴨血鍋 750g", "$179–249"], ["牛頭牌麻辣鴨血鍋 960g", "$199–244"], ["只要湯底：海底撈麻辣清油鍋底", "$96–128"]]},
+ {id:"base_kb",c:"soup",n:"昆布柴魚高湯",p:1/5,u:"份",s:1,soup:["kb","yy"],pp:99,b:[["登豐柴魚片 45g", "$99"], ["省事版：牛頭牌昆布海鮮高湯 411ml", "$32"]]},
+ {id:"base_sb",c:"soup",n:"酸白菜湯底",p:1/5,u:"包",s:1,soup:["sb"],pp:150,b:[["義美酸白菜鍋底", "$139–156"], ["康寶酸白菜火鍋湯底", "$150"], ["牛頭牌酸白菜鍋 960g", "$199–244"]]},
+ {id:"pork_bone",c:"soup",n:"豬大骨或排骨（熬湯）",p:1/6,u:"盒",s:1,soup:["sb"],pp:140,note:"冷藏品，跟肉一起最後拿",b:[["冷凍豬小排切塊 250g", "$140"]]},
+ {id:"shacha",c:"soup",n:"沙茶醬",f:1,u:"罐",pp:55,b:[["牛頭牌沙茶醬 127g", "$53–59"]]},
+ {id:"soy",c:"soup",n:"醬油膏、烏醋",f:1,u:"組",note:"家裡有就跳過",b:[["金蘭醬油膏 590ml", "$63"], ["龜甲萬醬油膏", "$59"]]},
+ {id:"soda",c:"drink",n:"汽水／無糖茶（2L）",p:1/3,u:"瓶",s:1,pp:47,b:[["可口可樂 2L", "$45–50"]]},
  {id:"fruit",c:"drink",n:"飯後水果",p:1/4,u:"盒",s:1},
  {id:"ice",c:"drink",n:"冰淇淋（倒數後吃）",p:1/6,u:"盒",s:1,note:"冷凍品，結帳前再拿；價差很大，約 $105–275"},
- {id:"gas",c:"gear",n:"卡式爐瓦斯罐",p:0,u:"罐",pp:45,note:"一罐開大火大約撐 1 小時多，跨年會吃很久",b:"雙虎 3 入約 $119–149、岩谷 Iwatani 3 入約 $199–250"},
- {id:"bowl",c:"gear",n:"免洗碗筷",p:1,u:"套",s:1,pp:4,note:"自家碗夠就免",b:"植纖飯碗 20 入約 $46"},
+ {id:"gas",c:"gear",n:"卡式爐瓦斯罐",p:0,u:"罐",pp:45,note:"一罐開大火大約撐 1 小時多，跨年會吃很久",b:[["雙虎 3 入", "$119–149"], ["岩谷 Iwatani 3 入", "$199–250"]]},
+ {id:"bowl",c:"gear",n:"免洗碗筷",p:1,u:"套",s:1,pp:4,note:"自家碗夠就免",b:[["植纖飯碗 20 入", "$46"]]},
  {id:"chop",c:"gear",n:"公筷、公湯匙、漏勺",p:0,u:"組",note:"用家裡的"},
  {id:"box",c:"gear",n:"保鮮盒、夾鏈袋",f:1,u:"組",note:"收剩料"},
  {id:"misc",c:"gear",n:"垃圾袋、廚房紙巾、濕紙巾",f:1,u:"組"},
- {id:"bag",c:"gear",n:"保冷袋",f:1,u:"個",note:"裝生鮮回家用，家裡有就免",b:"輕便保冷袋約 $110"}
+ {id:"bag",c:"gear",n:"保冷袋",f:1,u:"個",note:"裝生鮮回家用，家裡有就免",b:[["輕便保冷袋", "$110"]]}
 ];
 const STEPS=[
  [100,"開火時","湯底、白蘿蔔、玉米、芋頭","先熬 15–20 分鐘讓湯出味"],
@@ -336,7 +337,7 @@ const catName=c=>(CATS.find(x=>x[0]===c)||[,"其他"])[1];
 
 function row(id,n,q,note,custom,b){
  const d=!!st().done[id];
- return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${b?`<span class="b">${esc(b)}</span>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
+ return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${b?`<span class="b" aria-label="參考品牌與價格">${b.map(([x,y])=>`<span>${esc(x)}</span><span>${esc(y)}</span>`).join("")}</span>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
 }
 function render(){
  const S=st();
