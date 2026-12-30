@@ -133,7 +133,12 @@ html{scroll-padding-top:80px}
 .it .b{clear:both;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin-top:6px;padding:7px 10px;background:var(--soft);border-radius:8px;font-size:13px;line-height:1.4}
 .it .b span:nth-child(odd){color:var(--ink)}
 .it .b span:nth-child(even){color:var(--qty);font-weight:700;white-space:nowrap;text-align:right}
-.it.done .b{display:none}
+.it.done .b,.it.done .pic{display:none}
+.it .pic{display:inline-flex;align-items:center;margin-top:6px;min-height:36px;padding:0 14px;border-radius:99px;border:2px solid var(--rtxt);background:none;color:var(--rtxt);font-weight:700;font-size:14px}
+#picdlg{border:0;border-radius:16px;padding:0;width:min(92vw,720px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
+#picdlg::backdrop{background:rgba(20,5,5,.7)}
+#picdlg img{display:block;width:100%;height:auto}
+#picdlg .pf{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;font-size:13px;color:var(--mute)}
 .pots span{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .cats{columns:3 320px;column-gap:20px}
 .cat{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 10px;margin:0 0 20px;display:inline-block;width:100%}
@@ -224,6 +229,7 @@ footer b{font-family:Huninn,sans-serif;font-weight:400;color:var(--gold);font-si
  <div class="urgent" id="urgent"></div>
  <div class="sl" id="sl"></div>
 </section>
+<dialog id="picdlg" aria-label="海底撈湯底包裝圖"><div class="pf"><span>萬家福線上購物 12/31 的畫面，價格以現場為準</span><button type="button" class="btn" data-close>關閉</button></div><img id="picimg" alt="海底撈六款不辣湯底的包裝和價格"></dialog>
 <footer><b>新年快樂</b>出門前記得到萬家福 App 或官網確認 12/31 的營業時間。</footer>
 
 <script>
@@ -272,7 +278,7 @@ const ITEMS=[
  {id:"base_ml",c:"soup",n:"麻辣鍋湯底",p:1/5,u:"包",s:1,soup:["ml","yy"],pp:199,b:[["青花驕川味麻辣鴨血鍋 750g", "$179–249"], ["牛頭牌麻辣鴨血鍋 960g", "$199–244"], ["只要湯底：海底撈麻辣清油鍋底", "$96–128"]]},
  {id:"base_kb",c:"soup",n:"昆布柴魚高湯",p:1/5,u:"份",s:1,soup:["kb","yy"],pp:99,b:[["登豐柴魚片 45g", "$99"], ["省事版：牛頭牌昆布海鮮高湯 411ml", "$32"]]},
  {id:"base_sb",c:"soup",n:"酸白菜湯底",p:1/5,u:"包",s:1,soup:["sb"],pp:150,b:[["義美酸白菜鍋底", "$139–156"], ["康寶酸白菜火鍋湯底", "$150"], ["牛頭牌酸白菜鍋 960g", "$199–244"]]},
- {id:"base_hd",c:"soup",n:"海底撈湯底（不辣）",p:1/5,u:"包",s:1,soup:["hd"],pp:96,note:"每包倒進鍋裡加水就能煮，口味可以混買",b:[["鮮香清湯湯底", "$96–128"], ["酸香番茄鍋底", "$96–128"], ["菌湯湯底（牛肝菌）", "$96–128"], ["上湯三鮮鍋底", "$96–128"], ["雞骨茶風味湯底", "$96–128"], ["廣式胡椒豬肚雞風味湯底", "$96–128"]]},
+ {id:"base_hd",c:"soup",n:"海底撈湯底（不辣）",p:1/5,u:"包",s:1,soup:["hd"],pp:96,img:"haidilao.jpg",note:"每包倒進鍋裡加水就能煮，口味可以混買",b:[["鮮香清湯湯底", "$96–128"], ["酸香番茄鍋底", "$96–128"], ["菌湯湯底（牛肝菌）", "$96–128"], ["上湯三鮮鍋底", "$96–128"], ["雞骨茶風味湯底", "$96–128"], ["廣式胡椒豬肚雞風味湯底", "$96–128"]]},
  {id:"pork_bone",c:"soup",n:"豬大骨或排骨（熬湯）",p:1/6,u:"盒",s:1,soup:["sb"],pp:140,note:"冷藏品，跟肉一起最後拿",b:[["冷凍豬小排切塊 250g", "$140"]]},
  {id:"shacha",c:"soup",n:"沙茶醬",f:1,u:"罐",pp:55,b:[["牛頭牌沙茶醬 127g", "$53–59"]]},
  {id:"soy",c:"soup",n:"醬油膏、烏醋",f:1,u:"組",note:"家裡有就跳過",b:[["金蘭醬油膏 590ml", "$63"], ["龜甲萬醬油膏", "$59"]]},
@@ -337,9 +343,9 @@ const cost=it=>it.pp?qty(it).r*it.pp:0;
 const active=()=>ITEMS.filter(it=>!it.soup||it.soup.includes(st().soup));
 const catName=c=>(CATS.find(x=>x[0]===c)||[,"其他"])[1];
 
-function row(id,n,q,note,custom,b){
+function row(id,n,q,note,custom,b,img){
  const d=!!st().done[id];
- return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${b?`<span class="b" aria-label="參考品牌與價格">${b.map(([x,y])=>`<span>${esc(x)}</span><span>${esc(y)}</span>`).join("")}</span>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
+ return `<label class="it${d?" done":""}"><input type="checkbox" data-id="${esc(id)}"${d?" checked":""}${ro?" disabled":""}><span class="t"><span class="q">${esc(q)}</span><span class="n">${esc(n)}</span>${note?`<span class="note">${esc(note)}</span>`:""}${b?`<span class="b" aria-label="參考品牌與價格">${b.map(([x,y])=>`<span>${esc(x)}</span><span>${esc(y)}</span>`).join("")}</span>`:""}${img?`<button type="button" class="pic" data-img="${esc(img)}">看包裝圖</button>`:""}</span>${custom&&!ro?`<button type="button" class="del" data-del="${esc(id)}" aria-label="刪除${esc(n)}">×</button>`:""}</label>`;
 }
 function render(){
  const S=st();
@@ -351,7 +357,7 @@ function render(){
  const list=active();
  $("cats").innerHTML=CATS.map(([c,name,area,cold],k)=>{
   const its=list.filter(i=>i.c===c),cu=S.custom.filter(x=>x.c===c);
-  const rows=its.map(it=>{const q=qty(it);return row(it.id,it.n,`${q.v} ${q.u}`,it.note,false,it.b)}).join("")+cu.map(x=>row(x.id,x.n,"",null,true)).join("");
+  const rows=its.map(it=>{const q=qty(it);return row(it.id,it.n,`${q.v} ${q.u}`,it.note,false,it.b,it.img)}).join("")+cu.map(x=>row(x.id,x.n,"",null,true)).join("");
   const tot=its.length+cu.length,d=its.filter(i=>S.done[i.id]).length+cu.filter(x=>S.done[x.id]).length;
   return `<div class="cat${cold?" cold":""}"><h3><span><em>${k+1}</em>${name}</span><small>${d}/${tot}</small></h3><div class="area">${area}</div>${rows}</div>`;
  }).join("");
@@ -402,7 +408,11 @@ $("minus").onclick=()=>{const n=st().n;if(n>2)setSettings({n:n-1})};
 $("plus").onclick=()=>{const n=st().n;if(n<20)setSettings({n:n+1})};
 $("soups").onclick=e=>{const b=e.target.closest("[data-s]");if(b&&!ro)setSettings({soup:b.dataset.s})};
 $("cats").addEventListener("change",e=>{const id=e.target.dataset.id;if(id)setDone(id,e.target.checked)});
-$("cats").addEventListener("click",e=>{const id=e.target.dataset.del;if(id){e.preventDefault();delItem(id)}});
+// 包裝圖小視窗
+const dlg=$("picdlg");
+function openPic(src){$("picimg").src=src;try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]")){try{dlg.close()}catch(x){dlg.removeAttribute("open")}}});
+$("cats").addEventListener("click",e=>{const pic=e.target.closest("[data-img]");if(pic){e.preventDefault();openPic(pic.dataset.img);return}const id=e.target.dataset.del;if(id){e.preventDefault();delItem(id)}});
 $("addf").addEventListener("submit",e=>{e.preventDefault();const v=$("addn").value.trim();if(!v)return;addItem($("addc").value,v.slice(0,60));$("addn").value="";$("addn").focus()});
 $("toggle").onclick=()=>{local.hide=!local.hide;saveLocal();render()};
 $("impbtn").onclick=()=>{
